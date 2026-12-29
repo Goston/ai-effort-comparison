@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 模型 Effort 比較</title>
+<meta name="description" content="七個 AI 模型在不同 Effort 等級的分數、成本、Token 與時間比較">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#111110);--panel:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5f5f5c,#a6a6a2);--line:light-dark(#dcdcd8,#3a3a38);--grid:light-dark(#e8e8e5,#30302e);--axis:light-dark(#b5b5b0,#5c5c58);--ref:light-dark(#777773,#9a9a95);--shadow:0 6px 20px light-dark(#0002,#0009);
+--s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#008a17,#0aac23);--s6:light-dark(#6a4ce2,#9887ef);
+--sans:system-ui,-apple-system,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--serif:var(--sans)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
+.ef{padding:clamp(20px,4vw,44px) max(4vw,16px)}
+.ef{display:grid;gap:24px;max-width:1180px;margin-inline:auto;font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink)}
+.ef *{box-sizing:border-box;min-width:0}
+.ef-h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(28px,4.4vw,42px);line-height:1.15}
+.ef-lead{margin:10px 0 0;max-width:46em;font-size:18px;line-height:1.6;text-wrap:balance}
+.ef-lead b,.ef-pick b,.ef-notes b{font-weight:600;font-variant-numeric:tabular-nums}
+.ef-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.ef-h2{margin:0;font-size:22px;font-weight:600;line-height:1.3}
+.ef-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ef-bar{justify-content:space-between;gap:12px 24px}
+.ef-mute{color:var(--mute)}
+.ef-desc{margin:12px 0 0;max-width:52em;color:var(--mute);min-height:1.6em}
+.ef-btn{font:inherit;font-size:14px;line-height:1.2;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.ef-btn:hover{border-color:var(--mute)}
+.ef-btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ef-btn:focus-visible,.ef-sort:focus-visible,.ef-range:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ef-chip{display:inline-flex;align-items:center;gap:8px}
+.ef-chip[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--ink)}
+.ef-chip[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+.ef-dot{width:12px;height:12px;border-radius:3px;flex:none}
+.ef-chip[aria-pressed=false] .ef-dot{opacity:.3}
+.ef-chart{position:relative;margin-top:16px;min-height:340px}
+.ef-chart svg{display:block;width:100%;overflow:visible}
+.ef-chart text{font-family:var(--sans);font-size:13px;fill:var(--mute);font-variant-numeric:tabular-nums}
+.ef-chart .ef-val{fill:var(--ink)}
+.ef-chart .ef-name{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.ef-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.ef-legend span{display:inline-flex;align-items:center;gap:6px}
+.ef-tip{position:absolute;top:0;left:0;pointer-events:none;visibility:hidden;width:216px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font-size:13px;line-height:1.5;z-index:2}
+.ef-tip-h{font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.ef-tip-r{display:flex;justify-content:space-between;gap:12px;color:var(--mute)}
+.ef-tip-r span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.ef-tip-on span{font-weight:600;color:var(--ink)}
+.ef-budget{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center;margin-top:18px}
+.ef-money{font-family:var(--serif);font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums;min-width:2.6em}
+.ef-range{width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
+.ef-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:14px 12px;margin-top:16px}
+.ef-pick{border-top:3px solid var(--line);padding-top:10px}
+.ef-pick-m{display:block;color:var(--mute);font-size:14px}
+.ef-pick-e{display:block;font-size:22px;font-weight:600;line-height:1.35}
+.ef-pick-top .ef-pick-m::after{content:"，預算內最高分";color:var(--ink)}
+.ef-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;margin-top:14px}
+.ef-h3{margin:0 0 4px;font-size:18px;font-weight:600}
+.ef-p{margin:0;text-wrap:pretty}
+.ef-scroll{overflow-x:auto;margin-top:14px}
+.ef-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.ef-table th,.ef-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ef-table th:first-child,.ef-table td:first-child{position:sticky;left:0;background:var(--panel)}
+.ef-table th{font-weight:600;vertical-align:middle;white-space:normal;line-height:1.35;color:var(--mute)}
+.ef-table .ef-l{text-align:left}
+.ef-table .ef-wrap{white-space:normal;min-width:11em}
+.ef-sort{min-width:4.8em;font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;text-align:inherit}
+.ef-sort::after{content:"↕";margin-left:4px;opacity:.4}
+.ef-table th[aria-sort] .ef-sort{color:var(--ink)}
+.ef-table th[aria-sort=descending] .ef-sort::after{content:"↓";opacity:1}
+.ef-table th[aria-sort=ascending] .ef-sort::after{content:"↑";opacity:1}
+.ef-table a{color:inherit;text-underline-offset:3px}
+.ef-notes{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 32px}
+.ef-notes strong{display:block;font-weight:600}
+.ef-fail{color:var(--mute)}
+@media(max-width:520px){.ef-card{padding:16px}.ef-btn{padding:8px 11px}}
+@media print{.ef-tip{display:none}}
+.ef-h1{font-weight:600}.ef-money{font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ef">
+  <header>
+    <h1 class="ef-h1" id="title">AI 模型 Effort 比較</h1>
+    <p class="ef-lead" id="finding">Opus 5.6 只開 low，綜合指數就有 <b>58.7</b> 分，每題 <b>$1.44</b>。其他六個模型要超過這個分數，最便宜的設定是 GPT-6.3 Astra 開 xhigh，每題 <b>$3.38</b>。</p>
+    <div class="ef-row" id="models" role="group" aria-label="要比較的模型" style="margin-top:20px">
+      <span class="ef-mute">比較模型</span>
+      <button type="button" class="ef-btn ef-chip" data-model="opus" aria-pressed="true"><i class="ef-dot"></i>Opus 5.6</button>
+      <button type="button" class="ef-btn ef-chip" data-model="fable" aria-pressed="true"><i class="ef-dot"></i>Fable 5.2</button>
+      <button type="button" class="ef-btn ef-chip" data-model="astra" aria-pressed="true"><i class="ef-dot"></i>GPT-6.3 Astra</button>
+      <button type="button" class="ef-btn ef-chip" data-model="sonnet" aria-pressed="true"><i class="ef-dot"></i>Sonnet 5.6</button>
+      <button type="button" class="ef-btn ef-chip" data-model="sol" aria-pressed="true"><i class="ef-dot"></i>GPT-6.2 Sol</button>
+      <button type="button" class="ef-btn ef-chip" data-model="neon" aria-pressed="true"><i class="ef-dot"></i>Gemini 4 Neon</button>
+      <button type="button" class="ef-btn ef-chip" data-model="helium" aria-pressed="true"><i class="ef-dot"></i>Gemini Helium</button>
+    </div>
+    <div class="ef-row" id="presets" role="group" aria-label="快速選擇" style="margin-top:8px">
+      <span class="ef-mute">快速選擇</span>
+      <button type="button" class="ef-btn" data-preset="opus,fable,astra,sonnet,sol,neon,helium" aria-pressed="true">全部</button>
+      <button type="button" class="ef-btn" data-preset="opus,fable,sonnet" aria-pressed="false">Claude</button>
+      <button type="button" class="ef-btn" data-preset="astra,sol" aria-pressed="false">GPT</button>
+      <button type="button" class="ef-btn" data-preset="neon,helium" aria-pressed="false">Gemini</button>
+    </div>
+  </header>
+
+  <section class="ef-card" id="compare">
+    <div class="ef-row ef-bar">
+      <h2 class="ef-h2" id="compare-title">各等級的分數、成本與用量</h2>
+      <div class="ef-row" role="group" aria-label="分組方式">
+        <button type="button" class="ef-btn" data-set="group" data-value="effort" aria-pressed="true">同等級比模型</button>
+        <button type="button" class="ef-btn" data-set="group" data-value="model" aria-pressed="false">同模型比等級</button>
+      </div>
+    </div>
+    <div class="ef-row" role="group" aria-label="指標" style="margin-top:14px">
+      <button type="button" class="ef-btn" data-set="metric" data-value="aa_index" aria-pressed="true">綜合指數</button>
+      <button type="button" class="ef-btn" data-set="metric" data-value="fc" aria-pressed="false">FrontierCode 2.0</button>
+      <button type="button" class="ef-btn" data-set="metric" data-value="fcaa" aria-pressed="false">FrontierCode-AA 2.0</button>
+      <button type="button" class="ef-btn" data-set="metric" data-value="tb41" aria-pressed="false">Terminal-Bench 4.1</button>
+      <button type="button" class="ef-btn" data-set="metric" data-value="aa_cost" aria-pressed="false">每題成本</button>
+      <button type="button" class="ef-btn" data-set="metric" data-value="aa_tokens_k" aria-pressed="false">輸出 Token</button>
+      <button type="button" class="ef-btn" data-set="metric" data-value="aa_minutes" aria-pressed="false">每題時間</button>
+    </div>
+    <p class="ef-desc" id="metric-note"></p>
+    <div class="ef-chart" id="bars"></div>
+    <p class="ef-desc" id="gemini-note" hidden>Gemini 的兩款模型沒有 max，最高只到 xhigh。Gemini Helium 另有 minimal，請切到「同模型比等級」查看。</p>
+  </section>
+
+  <section class="ef-card" id="budget">
+    <div class="ef-row ef-bar">
+      <h2 class="ef-h2" id="budget-title">預算內該選哪個等級</h2>
+      <div class="ef-row" role="group" aria-label="分數來源">
+        <button type="button" class="ef-btn" data-set="pair" data-value="aa" aria-pressed="true">看綜合指數</button>
+        <button type="button" class="ef-btn" data-set="pair" data-value="fc" aria-pressed="false">看 FrontierCode 2.0</button>
+      </div>
+    </div>
+    <div class="ef-budget">
+      <label for="budget-range" class="ef-mute">每題預算上限</label><span></span>
+      <span class="ef-money" id="money"></span>
+      <input class="ef-range" id="budget-range" type="range" min="0" max="100" step="1" value="56" aria-label="每題預算上限（美元）">
+    </div>
+    <div class="ef-picks" id="picks"></div>
+    <div class="ef-chart" id="scatter"></div>
+    <p class="ef-desc">橫軸是每題成本（美元，對數刻度），每條線由左到右是由低到高的 Effort，圈起來的是預算內最佳等級，指到任一點會淡化其他模型。同分時選較便宜的等級。成本是跑該評測的平均花費，不等於你的實際帳單。</p>
+  </section>
+
+  <section class="ef-card" id="advice">
+    <h2 class="ef-h2" id="advice-title">各模型怎麼設</h2>
+    <div class="ef-how">
+      <div id="advice-opus"><h3 class="ef-h3">Opus 5.6：從 medium 起步</h3><p class="ef-p">FrontierCode 2.0 在 medium 是 <b>56.0%</b>，在 max 也是 <b>56.0%</b>，每次執行的花費卻從 <b>$1.35</b> 變成 <b>$12.68</b>。</p></div>
+      <div id="advice-fable"><h3 class="ef-h3">Fable 5.2：寫程式停在 xhigh</h3><p class="ef-p">FrontierCode 2.0 在 xhigh 達到 <b>50.2%</b>，升到 max 反而是 <b>48.2%</b>，花費則從 <b>$17.73</b> 升到 <b>$55.87</b>。</p></div>
+      <div id="advice-astra"><h3 class="ef-h3">GPT-6.3 Astra：至少開 medium</h3><p class="ef-p">從 low 升到 medium，綜合指數由 <b>38.6</b> 分到 <b>53.7</b> 分，每題成本只從 <b>$0.41</b> 到 <b>$1.20</b>。</p></div>
+      <div id="advice-sonnet"><h3 class="ef-h3">Sonnet 5.6：寫程式停在 xhigh</h3><p class="ef-p">FrontierCode 2.0 在 xhigh 是 <b>52.1%</b>，在 max 是 <b>52.0%</b>，每次執行的花費則從 <b>$1.61</b> 變成 <b>$3.79</b>。</p></div>
+      <div id="advice-sol"><h3 class="ef-h3">GPT-6.2 Sol：可以直接開 max</h3><p class="ef-p">開 max 每題也只要 <b>$1.14</b>，綜合指數 <b>53.8</b> 分，與 Fable 5.2 medium 的 <b>53.6</b> 分相近，後者每題 <b>$4.57</b>。</p></div>
+      <div id="advice-neon"><h3 class="ef-h3">Gemini 4 Neon：寫程式停在 high</h3><p class="ef-p">FrontierCode 2.0 在 high 是 <b>46.2%</b>，升到 xhigh 降為 <b>44.8%</b>。綜合指數的每題成本也從 <b>$4.36</b> 升到 <b>$10.81</b>。</p></div>
+      <div id="advice-helium"><h3 class="ef-h3">Gemini Helium：至少開 high</h3><p class="ef-p">從 medium 升到 high，綜合指數由 <b>39.9</b> 分到 <b>50.1</b> 分，每題成本從 <b>$0.91</b> 到 <b>$2.25</b>。</p></div>
+    </div>
+  </section>
+
+  <section class="ef-card" id="all">
+    <h2 class="ef-h2" id="all-title">全部數據</h2>
+    <p class="ef-desc" style="margin-top:4px">點欄位名稱可排序。「—」表示沒有查到公開數據。GPT-6.3 Astra 的 persistent 是獨立模式，不屬於 Effort 等級，因此未收錄。</p>
+    <div class="ef-scroll">
+      <table class="ef-table">
+        <thead><tr>
+          <th class="ef-l">模型</th>
+          <th class="ef-l">Effort</th>
+          <th><button type="button" class="ef-sort" data-sort="aa_index">綜合指數</button></th>
+          <th><button type="button" class="ef-sort" data-sort="fc">FrontierCode 2.0 %</button></th>
+          <th><button type="button" class="ef-sort" data-sort="fcaa">FrontierCode-AA %</button></th>
+          <th><button type="button" class="ef-sort" data-sort="tb41">Terminal-Bench %</button></th>
+          <th><button type="button" class="ef-sort" data-sort="aa_cost">指數每題 $</button></th>
+          <th><button type="button" class="ef-sort" data-sort="fc_cost">FrontierCode 每次 $</button></th>
+          <th><button type="button" class="ef-sort" data-sort="aa_tokens_k">千 Token</button></th>
+          <th><button type="button" class="ef-sort" data-sort="aa_minutes">分鐘</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ef-card" id="caveats">
+    <h2 class="ef-h2" id="caveats-title">引用前請注意</h2>
+    <ul class="ef-notes">
+      <li><strong>同名的 Effort 不代表相同運算量</strong>同樣開 max，每題輸出 Token 從 GPT-6.2 Sol 的 <b>45.4</b>k 到 Fable 5.2 的 <b>334</b>k 都有。跨廠商時看成本比看等級名稱公平。</li>
+      <li><strong>執行框架（Harness）會改變差距</strong>FrontierCode 2.0 的 medium，Fable 5.2 是 <b>38.8%</b>、Astra 是 <b>35.3%</b>。換成同一套框架後變成 <b>41.3%</b> 與 <b>44.8%</b>，名次對調。</li>
+      <li><strong>不同評測單位的排名可能相反</strong>Vals 用另一套框架跑 Terminal-Bench 4.1，結果是 Astra <b>71.7%</b>、Opus 5.6 <b>67.2%</b>。</li>
+      <li><strong>小差距不宜過度解讀</strong>FrontierCode 2.0 只有 <b>132</b> 題，1 到 2 分的差距可能只是波動。這是整理者的判斷，不是評測單位的說法。</li>
+      <li><strong>不要混用指數版本</strong>網路上常見的 Fable 5.2 <b>65</b> 分、Astra <b>64</b> 分是舊版 v5.0.2，不能和這裡的 v5.1.1 比較。</li>
+      <li><strong>評測單位會重跑並更新數字</strong>例如 Neon xhigh 的每題成本，12 月下旬的轉載還是 <b>$7.52</b>，現在是 <b>$10.81</b>。引用時請附上讀取日期。</li>
+      <li><strong>整理者也是受測模型</strong>本頁由 Claude Opus 5.6 整理，比較對象也包含另外兩款 Claude，因此跨模型比較只採第三方評測，不用廠商自己公布的分數。</li>
+    </ul>
+  </section>
+
+  <section class="ef-card" id="origin">
+    <h2 class="ef-h2" id="origin-title">數據出處</h2>
+    <p class="ef-desc" style="margin-top:4px">這一頁是 2026-12-30 整理的固定快照，不會自動更新。</p>
+    <div class="ef-scroll">
+      <table class="ef-table">
+        <thead><tr><th class="ef-l">數據</th><th class="ef-l">來源</th><th class="ef-l">性質</th><th class="ef-l">讀取日期</th></tr></thead>
+        <tbody id="origin-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// 數據抄錄自公開網頁，出處見頁面底部。更新時改這三個陣列，並同步修改上方文字中的數字。
+const RUNS = [
+{"key":"opus-low","model_id":"opus","model":"Opus 5.6","effort":"low","aa_index":"58.7","aa_cost":"1.44","aa_minutes":"4.4","aa_tokens_k":"30.9","fc":"56.2","fc_cost":"1.28","fcaa":"54.3","tb41":"64.6"},
+{"key":"opus-medium","model_id":"opus","model":"Opus 5.6","effort":"medium","aa_index":"58.9","aa_cost":"1.62","aa_minutes":"4.8","aa_tokens_k":"34.4","fc":"56.0","fc_cost":"1.35","fcaa":"52.9","tb41":"66.2"},
+{"key":"opus-high","model_id":"opus","model":"Opus 5.6","effort":"high","aa_index":"61.2","aa_cost":"2.20","aa_minutes":"6.4","aa_tokens_k":"44.8","fc":"55.7","fc_cost":"1.82","fcaa":"53.2","tb41":"67.7"},
+{"key":"opus-xhigh","model_id":"opus","model":"Opus 5.6","effort":"xhigh","aa_index":"62.1","aa_cost":"3.48","aa_minutes":"9.7","aa_tokens_k":"68.2","fc":"57.6","fc_cost":"3.12","fcaa":"53.2","tb41":"68.7"},
+{"key":"opus-max","model_id":"opus","model":"Opus 5.6","effort":"max","aa_index":"65.2","aa_cost":"11.54","aa_minutes":"26.9","aa_tokens_k":"200","fc":"56.0","fc_cost":"12.68","fcaa":"50.9","tb41":"73.7"},
+{"key":"fable-low","model_id":"fable","model":"Fable 5.2","effort":"low","aa_index":"50.6","aa_cost":"3.74","aa_minutes":"7.2","aa_tokens_k":"45.8","fc":"35.3","fc_cost":"2.62","fcaa":"38.4","tb41":"54.5"},
+{"key":"fable-medium","model_id":"fable","model":"Fable 5.2","effort":"medium","aa_index":"53.6","aa_cost":"4.57","aa_minutes":"8.5","aa_tokens_k":"54.7","fc":"38.8","fc_cost":"3.10","fcaa":"41.3","tb41":"55.6"},
+{"key":"fable-high","model_id":"fable","model":"Fable 5.2","effort":"high","aa_index":"58.1","aa_cost":"11.00","aa_minutes":"18.8","aa_tokens_k":"122","fc":"46.2","fc_cost":"8.40","fcaa":"49.1","tb41":"60.1"},
+{"key":"fable-xhigh","model_id":"fable","model":"Fable 5.2","effort":"xhigh","aa_index":"59.0","aa_cost":"18.22","aa_minutes":"30.6","aa_tokens_k":"198","fc":"50.2","fc_cost":"17.73","fcaa":"47.6","tb41":"62.1"},
+{"key":"fable-max","model_id":"fable","model":"Fable 5.2","effort":"max","aa_index":"61.9","aa_cost":"32.67","aa_minutes":"51.8","aa_tokens_k":"334","fc":"48.2","fc_cost":"55.87","fcaa":"48.8","tb41":"62.1"},
+{"key":"astra-low","model_id":"astra","model":"GPT-6.3 Astra","effort":"low","aa_index":"38.6","aa_cost":"0.41","aa_minutes":"1.2","aa_tokens_k":"3.92","fc":"18.3","fc_cost":"0.74","fcaa":"23.3","tb41":"48.5"},
+{"key":"astra-medium","model_id":"astra","model":"GPT-6.3 Astra","effort":"medium","aa_index":"53.7","aa_cost":"1.20","aa_minutes":"2.8","aa_tokens_k":"9.84","fc":"35.3","fc_cost":"1.34","fcaa":"44.8","tb41":"60.6"},
+{"key":"astra-high","model_id":"astra","model":"GPT-6.3 Astra","effort":"high","aa_index":"57.6","aa_cost":"2.39","aa_minutes":"5.0","aa_tokens_k":"17.1","fc":"39.3","fc_cost":"2.22","fcaa":"45.0","tb41":"64.1"},
+{"key":"astra-xhigh","model_id":"astra","model":"GPT-6.3 Astra","effort":"xhigh","aa_index":"58.9","aa_cost":"3.38","aa_minutes":"7.7","aa_tokens_k":"23.9","fc":"43.9","fc_cost":"2.89","fcaa":"44.6","tb41":"66.7"},
+{"key":"astra-max","model_id":"astra","model":"GPT-6.3 Astra","effort":"max","aa_index":"61.5","aa_cost":"8.71","aa_minutes":"15.9","aa_tokens_k":"52.6","fc":"44.1","fc_cost":"4.56","fcaa":"48.4","tb41":"66.2"},
+{"key":"sonnet-low","model_id":"sonnet","model":"Sonnet 5.6","effort":"low","aa_index":"45.9","aa_cost":"0.56","aa_minutes":"2.6","aa_tokens_k":"24.6","fc":"42.1","fc_cost":"0.48","fcaa":"44.6","tb41":"46.0"},
+{"key":"sonnet-medium","model_id":"sonnet","model":"Sonnet 5.6","effort":"medium","aa_index":"49.1","aa_cost":"0.74","aa_minutes":"3.4","aa_tokens_k":"32.1","fc":"46.6","fc_cost":"0.59","fcaa":"48.2","tb41":"52.0"},
+{"key":"sonnet-high","model_id":"sonnet","model":"Sonnet 5.6","effort":"high","aa_index":"54.2","aa_cost":"1.42","aa_minutes":"6.0","aa_tokens_k":"56.7","fc":"49.5","fc_cost":"0.96","fcaa":"52.4","tb41":"57.1"},
+{"key":"sonnet-xhigh","model_id":"sonnet","model":"Sonnet 5.6","effort":"xhigh","aa_index":"57.4","aa_cost":"2.84","aa_minutes":"10.4","aa_tokens_k":"100","fc":"52.1","fc_cost":"1.61","fcaa":"51.1","tb41":"61.6"},
+{"key":"sonnet-max","model_id":"sonnet","model":"Sonnet 5.6","effort":"max","aa_index":"59.3","aa_cost":"7.96","aa_minutes":"21.9","aa_tokens_k":"223","fc":"52.0","fc_cost":"3.79","fcaa":"48.9","tb41":"62.6"},
+{"key":"sol-low","model_id":"sol","model":"GPT-6.2 Sol","effort":"low","aa_index":"35.9","aa_cost":"0.22","aa_minutes":"1.8","aa_tokens_k":"8.09","fc":"33.1","fc_cost":"0.40","fcaa":"31.4","tb41":"37.9"},
+{"key":"sol-medium","model_id":"sol","model":"GPT-6.2 Sol","effort":"medium","aa_index":"47.9","aa_cost":"0.47","aa_minutes":"3.6","aa_tokens_k":"16.8","fc":"38.3","fc_cost":"0.69","fcaa":"41.4","tb41":"53.5"},
+{"key":"sol-high","model_id":"sol","model":"GPT-6.2 Sol","effort":"high","aa_index":"51.1","aa_cost":"0.65","aa_minutes":"5.1","aa_tokens_k":"23.9","fc":"39.7","fc_cost":"0.88","fcaa":"40.2","tb41":"58.1"},
+{"key":"sol-xhigh","model_id":"sol","model":"GPT-6.2 Sol","effort":"xhigh","aa_index":"51.8","aa_cost":"0.73","aa_minutes":"5.8","aa_tokens_k":"27.9","fc":"39.8","fc_cost":"0.98","fcaa":"42.8","tb41":"55.1"},
+{"key":"sol-max","model_id":"sol","model":"GPT-6.2 Sol","effort":"max","aa_index":"53.8","aa_cost":"1.14","aa_minutes":"9.2","aa_tokens_k":"45.4","fc":"43.8","fc_cost":"1.29","fcaa":"44.4","tb41":"60.1"},
+{"key":"neon-low","model_id":"neon","model":"Gemini 4 Neon","effort":"low","aa_index":"38.8","aa_cost":"1.02","aa_minutes":"3.5","aa_tokens_k":"25.6","fc":"27.4","fc_cost":"0.96","fcaa":"26.9","tb41":"32.8"},
+{"key":"neon-medium","model_id":"neon","model":"Gemini 4 Neon","effort":"medium","aa_index":"50.5","aa_cost":"3.58","aa_minutes":"7.5","aa_tokens_k":"57.0","fc":"38.2","fc_cost":"2.17","fcaa":"36.9","tb41":"55.1"},
+{"key":"neon-high","model_id":"neon","model":"Gemini 4 Neon","effort":"high","aa_index":"56.8","aa_cost":"4.36","aa_minutes":"14.5","aa_tokens_k":"102","fc":"46.2","fc_cost":"4.38","fcaa":"43.3","tb41":"63.6"},
+{"key":"neon-xhigh","model_id":"neon","model":"Gemini 4 Neon","effort":"xhigh","aa_index":"59.4","aa_cost":"10.81","aa_minutes":"23.3","aa_tokens_k":"158","fc":"44.8","fc_cost":"7.67","fcaa":"44.4","tb41":"65.2"},
+{"key":"helium-minimal","model_id":"helium","model":"Gemini Helium","effort":"minimal","aa_index":"20.9","aa_cost":"0.18","aa_minutes":"0.9","aa_tokens_k":"10.8","fc":"","fc_cost":"","fcaa":"6.1","tb41":"7.1"},
+{"key":"helium-low","model_id":"helium","model":"Gemini Helium","effort":"low","aa_index":"25.1","aa_cost":"0.27","aa_minutes":"1.2","aa_tokens_k":"13.9","fc":"7.9","fc_cost":"0.27","fcaa":"9.6","tb41":"9.6"},
+{"key":"helium-medium","model_id":"helium","model":"Gemini Helium","effort":"medium","aa_index":"39.9","aa_cost":"0.91","aa_minutes":"3.3","aa_tokens_k":"44.3","fc":"22.3","fc_cost":"0.63","fcaa":"23.8","tb41":"39.4"},
+{"key":"helium-high","model_id":"helium","model":"Gemini Helium","effort":"high","aa_index":"50.1","aa_cost":"2.25","aa_minutes":"7.3","aa_tokens_k":"96.4","fc":"32.9","fc_cost":"1.11","fcaa":"37.1","tb41":"58.6"},
+{"key":"helium-xhigh","model_id":"helium","model":"Gemini Helium","effort":"xhigh","aa_index":"55.3","aa_cost":"3.80","aa_minutes":"12.8","aa_tokens_k":"166","fc":"37.0","fc_cost":"1.24","fcaa":"40.2","tb41":"62.1"}
+];
+const METRICS = [
+{"id":"aa_index","label":"綜合指數","unit":"分","better":"越高越好","description":"Artificial Analysis Intelligence Index v5.1.1，由 9 項評測合成的綜合能力分數。"},
+{"id":"fc","label":"FrontierCode 2.0","unit":"%","better":"越高越好","description":"Cognition 執行的程式任務評測，共 132 題。Claude 系列跑在 Claude Code，GPT 系列跑在 Codex，Gemini 系列跑在 Antigravity CLI。"},
+{"id":"fcaa","label":"FrontierCode-AA 2.0","unit":"%","better":"越高越好","description":"同一份 FrontierCode 題目改由 Artificial Analysis 執行，所有模型用同一套執行框架（Harness）。"},
+{"id":"tb41","label":"Terminal-Bench 4.1","unit":"%","better":"越高越好","description":"Artificial Analysis 執行的終端機操作評測，所有模型用同一套執行框架。"},
+{"id":"aa_cost","label":"每題成本","unit":"美元／題","better":"越低越好","description":"跑 Intelligence Index 時每題的平均花費。"},
+{"id":"aa_tokens_k","label":"輸出 Token","unit":"千 Token／題","better":"越低越省","description":"跑 Intelligence Index 時每題的平均輸出量。同名的 Effort 在不同廠商之間運算量差很多。"},
+{"id":"aa_minutes","label":"每題時間","unit":"分鐘／題","better":"越低越快","description":"跑 Intelligence Index 時每題的平均耗時。"}
+];
+const SOURCES = [
+{"id":"s1","covers":"Opus 5.6：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/claude-opus-5-6"},
+{"id":"s2","covers":"Fable 5.2：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/claude-fable-5-2"},
+{"id":"s3","covers":"Sonnet 5.6：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/claude-sonnet-5-6"},
+{"id":"s4","covers":"GPT-6.3 Astra：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/gpt-6-3-astra"},
+{"id":"s5","covers":"GPT-6.2 Sol：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/gpt-6-2-sol"},
+{"id":"s6","covers":"Gemini 4 Neon：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/gemini-4-neon"},
+{"id":"s7","covers":"Gemini Helium：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench","name":"Artificial Analysis","kind":"評測單位官方頁","read_on":"2026-12-30","url":"https://artificialanalysis.ai/models/gemini-helium"},
+{"id":"s8","covers":"FrontierCode 2.0 各模型最佳等級（用來核對）","name":"Cognition","kind":"評測單位官方頁","read_on":"2026-12-29","url":"https://cognition.com/frontiercode"},
+{"id":"s9","covers":"Opus 5.6：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-29","url":"https://benchlm.ai/models/claude-opus-5-6"},
+{"id":"s10","covers":"Fable 5.2：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-29","url":"https://benchlm.ai/models/claude-fable-5-2"},
+{"id":"s11","covers":"Sonnet 5.6：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-30","url":"https://benchlm.ai/models/claude-sonnet-5-6"},
+{"id":"s12","covers":"GPT-6.3 Astra：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-29","url":"https://benchlm.ai/models/gpt-6-3-astra"},
+{"id":"s13","covers":"GPT-6.2 Sol：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-30","url":"https://benchlm.ai/models/gpt-6-2-sol"},
+{"id":"s14","covers":"Gemini 4 Neon：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-30","url":"https://benchlm.ai/models/gemini-4-neon"},
+{"id":"s15","covers":"Gemini Helium：FrontierCode 2.0 分數與花費","name":"BenchLM","kind":"第三方轉載","read_on":"2026-12-30","url":"https://benchlm.ai/models/gemini-helium"},
+{"id":"s16","covers":"舊版指數 v5.0.2","name":"Folkbench","kind":"第三方轉載","read_on":"2026-12-29","url":"https://folkbench.com/en/blog/gpt-6-3-astra-reasoning-effort-benchmarks"},
+{"id":"s17","covers":"Neon xhigh 先前的每題成本","name":"LLM Leaderboard","kind":"第三方轉載","read_on":"2026-12-30","url":"https://llmleaderboard.com/guides/claude-5-6-vs-gpt-6-3-astra"},
+{"id":"s18","covers":"Vals 的 Terminal-Bench 4.1 結果","name":"OneInfer","kind":"第三方轉載","read_on":"2026-12-29","url":"https://oneinfer.ai/blogs/claude-opus-5-6-vs-gpt-6-3-astra-gemini-4"}
+];
+{
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+const ALL_EFFORTS = ['minimal', ...EFFORTS];
+const MODELS = ['opus', 'fable', 'astra', 'sonnet', 'sol', 'neon', 'helium'];
+const PAIRS = {aa: ['aa_index', 'aa_cost'], fc: ['fc', 'fc_cost']};
+const TIP = [['aa_index', '綜合指數'], ['fc', 'FrontierCode 2.0'], ['fcaa', 'FrontierCode-AA'], ['tb41', 'Terminal-Bench 4.1'], ['aa_cost', '每題成本'], ['aa_tokens_k', '輸出 Token'], ['aa_minutes', '每題時間']];
+const COLS = ['model', 'effort', 'aa_index', 'fc', 'fcaa', 'tb41', 'aa_cost', 'fc_cost', 'aa_tokens_k', 'aa_minutes'];
+
+// 目前的篩選狀態；發佈新版本時由 claude.hot 帶到新頁面，在其他網站上則不作用
+let state = {metric: 'aa_index', group: 'effort', pair: 'aa', budget: 5, models: MODELS, sort: null};
+const set = (change) => { state = {...state, ...change}; render(); };
+
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+const num = (v) => (v == null || v === '' ? null : +v);
+const color = (id) => `var(--s${MODELS.indexOf(id)})`;
+const node = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+const dot = (id) => { const i = node('i', 'ef-dot'); i.style.background = color(id); return i; };
+const nameOf = (id) => RUNS.find((r) => r.model_id === id).model;
+const chosen = () => MODELS.filter((m) => state.models.includes(m));
+const toBudget = (t) => { const b = 0.2 * 300 ** (t / 100); return b < 1 ? Math.round(b * 20) / 20 : b < 10 ? Math.round(b * 10) / 10 : Math.round(b); };
+const toSlider = (b) => Math.round(100 * Math.log(b / 0.2) / Math.log(300));
+// 圖上的短標籤；完整數值在表格與提示框
+const short = (f, v) => /cost/.test(f) ? (v < 10 ? v.toFixed(2) : v.toFixed(1)) : f === 'aa_tokens_k' ? (v < 10 ? v.toFixed(1) : String(Math.round(v))) : v.toFixed(1);
+const long = (f, v) => v == null ? '無數據' : /cost/.test(f) ? '$' + v.toFixed(2) : f === 'aa_tokens_k' ? v + 'k' : f === 'aa_minutes' ? v.toFixed(1) + ' 分鐘' : f === 'aa_index' ? v.toFixed(1) + ' 分' : v.toFixed(1) + '%';
+
+// 預算上限內各模型分數最高的 Effort，依分數由高到低；同分時取較便宜者
+function picks() {
+  const [score, cost] = PAIRS[state.pair];
+  return chosen().map((m) => {
+    const all = RUNS.filter((r) => r.model_id === m && num(r[cost]) != null);
+    const best = all.filter((r) => +r[cost] <= state.budget).sort((a, b) => b[score] - a[score] || a[cost] - b[cost])[0];
+    return {id: m, effort: best?.effort, score: best ? +best[score] : -1, cost: best ? +best[cost] : 0, least: Math.min(...all.map((r) => +r[cost]))};
+  }).sort((a, b) => b.score - a.score || a.cost - b.cost);
+}
+
+const legend = (ids) => node('div', 'ef-legend', ...ids.map((m) => node('span', '', dot(m), nameOf(m))));
+
+function tooltip(el) {
+  const tip = node('div', 'ef-tip');
+  el.append(tip);
+  return {
+    show(ev, r, focus) {
+      tip.replaceChildren(node('div', 'ef-tip-h', dot(r.model_id), node('span', '', r.model + ' ' + r.effort)), ...TIP.map(([f, label]) => {
+        const perRun = focus === 'fc' && f === 'aa_cost';
+        return node('div', 'ef-tip-r' + (f === focus ? ' ef-tip-on' : ''), node('span', '', perRun ? '每次執行花費' : label), node('span', '', long(f, num(perRun ? r.fc_cost : r[f]))));
+      }));
+      const [x, y] = d3.pointer(ev, el), w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(0, Math.min(el.clientWidth - w, x + 16 + w > el.clientWidth ? x - w - 16 : x + 16)) + 'px';
+      tip.style.top = Math.max(0, Math.min(el.clientHeight - h, y - h / 2)) + 'px';
+      tip.style.visibility = 'visible';
+    },
+    hide() { tip.style.visibility = 'hidden'; },
+  };
+}
+const hover = (sel, tip, focus) => sel
+  .on('pointerenter pointermove pointerdown', function (ev, d) { d3.select(this.parentNode).select('.ef-mark').style('opacity', .75); tip.show(ev, d.r, focus); })
+  .on('pointerleave', function () { d3.select(this.parentNode).select('.ef-mark').style('opacity', null); tip.hide(); });
+
+function drawBars(el) {
+  el.replaceChildren();
+  const f = state.metric, meta = METRICS.find((m) => m.id === f), ms = chosen(), W = el.clientWidth;
+  const rows = RUNS.filter((r) => ms.includes(r.model_id)), find = (m, e) => rows.find((r) => r.model_id === m && r.effort === e);
+  const max = d3.max(rows, (r) => num(r[f])) || 1, unit = `${meta.unit}，${meta.better}`;
+  const svg = d3.create('svg').attr('role', 'img').attr('aria-label', `${meta.label}（${unit}）長條圖，各模型每個 Effort，數值見下方全部數據表`);
+  const slot = (W - 40) / 5 * .78 / ms.length;
+  if (state.group === 'effort' && slot >= 16) {
+    // 直式：同等級比模型。長條太窄時，數值改成直排
+    el.append(legend(ms), svg.node());
+    const tip = tooltip(el), gapX = ms.length > 4 ? 2 : 3, tilt = slot - gapX < 28, H = tilt ? 380 : 360, T = tilt ? 52 : 34, B = 30, L = 40;
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const y = d3.scaleLinear([0, max], [H - B, T]).nice(5), g0 = d3.scaleBand(EFFORTS, [L, W]).paddingInner(.22).paddingOuter(.08);
+    const bw = Math.min(44, g0.bandwidth() / ms.length - gapX);
+    const ax = svg.append('g').selectAll('g').data(y.ticks(5)).join('g').attr('transform', (t) => `translate(0,${y(t)})`);
+    ax.append('line').attr('x1', L).attr('x2', W).style('stroke', (t) => t ? 'var(--grid)' : 'var(--axis)');
+    ax.append('text').attr('x', L - 8).attr('dy', '.32em').attr('text-anchor', 'end').text(String);
+    svg.append('text').attr('y', 12).text(unit);
+    svg.append('g').selectAll('text').data(EFFORTS).join('text').attr('x', (e) => g0(e) + g0.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(String);
+    const cells = EFFORTS.flatMap((e) => ms.map((m, i) => ({r: find(m, e), x: g0(e) + g0.bandwidth() / 2 + (i - ms.length / 2) * (bw + gapX) + gapX / 2}))).filter((d) => d.r);
+    const c = svg.append('g').selectAll('g').data(cells).join('g').attr('transform', (d) => `translate(${d.x},0)`);
+    c.append('path').attr('class', 'ef-mark').style('fill', (d) => color(d.r.model_id)).attr('d', (d) => {
+      const v = num(d.r[f]); if (v == null) return null;
+      const t = y(v), b = y(0), r = Math.min(4, b - t);
+      return `M0,${b}V${t + r}q0,${-r} ${r},${-r}H${bw - r}q${r},0 ${r},${r}V${b}Z`;
+    });
+    c.append('text').attr('class', 'ef-val').attr('text-anchor', tilt ? 'start' : 'middle').attr('dy', tilt ? '.35em' : null)
+      .attr('transform', (d) => `translate(${bw / 2},${y(num(d.r[f]) ?? 0) - 6})${tilt ? ' rotate(-90)' : ''}`)
+      .text((d) => { const v = num(d.r[f]); return v == null ? '無' : short(f, v); });
+    hover(c.append('rect').attr('x', -gapX / 2).attr('width', bw + gapX).attr('y', T).attr('height', H - B - T).attr('fill', 'transparent'), tip, f);
+  } else {
+    // 橫式：同模型比等級，或畫面太窄放不下直式
+    el.append(svg.node());
+    const tip = tooltip(el), byModel = state.group === 'model';
+    const groups = (byModel ? ms.map((m) => ({t: nameOf(m), items: ALL_EFFORTS.map((e) => ({r: find(m, e), t: e}))})) : EFFORTS.map((e) => ({t: e, items: ms.map((m) => ({r: find(m, e), t: nameOf(m)}))})))
+      .map((g) => ({...g, items: g.items.filter((d) => d.r)})).filter((g) => g.items.length);
+    const h = 24, L = byModel ? 66 : 104, x = d3.scaleLinear([0, max], [0, Math.max(40, W - L - 44)]);
+    let Y = 22;
+    svg.append('text').attr('y', 12).text(unit);
+    for (const g of groups) {
+      svg.append('text').attr('class', 'ef-name').attr('y', Y + 20).text(g.t);
+      Y += 30;
+      const c = svg.append('g').selectAll('g').data(g.items).join('g').attr('transform', (d, i) => `translate(0,${Y + i * h})`);
+      c.append('text').attr('x', L - 10).attr('text-anchor', 'end').attr('y', h / 2).attr('dy', '.32em').text((d) => d.t);
+      c.append('path').attr('class', 'ef-mark').style('fill', (d) => color(d.r.model_id)).attr('d', (d) => {
+        const v = num(d.r[f]); if (v == null) return null;
+        const w = Math.max(1, x(v)), r = Math.min(4, w), k = h - 6;
+        return `M${L},3h${w - r}q${r},0 ${r},${r}v${k - 2 * r}q0,${r} ${-r},${r}H${L}Z`;
+      });
+      c.append('text').attr('class', 'ef-val').attr('x', (d) => L + x(num(d.r[f]) ?? 0) + 7).attr('y', h / 2).attr('dy', '.32em').text((d) => { const v = num(d.r[f]); return v == null ? '無' : short(f, v); });
+      hover(c.append('rect').attr('width', W).attr('height', h).attr('fill', 'transparent'), tip, f);
+      Y += g.items.length * h + 12;
+    }
+    svg.append('line').attr('x1', L).attr('x2', L).attr('y1', 22).attr('y2', Y - 12).style('stroke', 'var(--axis)').lower();
+    svg.attr('viewBox', `0 0 ${W} ${Y}`).attr('height', Y);
+  }
+}
+
+function drawScatter(el, best) {
+  el.replaceChildren();
+  const [score, cost] = PAIRS[state.pair], ms = chosen(), W = el.clientWidth, H = 360, L = 36, R = 16, T = 34, B = 40;
+  const rows = RUNS.filter((r) => ms.includes(r.model_id) && num(r[cost]) != null);
+  const x = d3.scaleLog([0.15, 70], [L, W - R]), y = d3.scaleLinear(d3.extent(rows, (r) => +r[score]), [H - B - 14, T + 16]).nice(5);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', '各模型每個 Effort 的成本與分數，數值見下方全部數據表');
+  el.append(legend(ms), svg.node());
+  const tip = tooltip(el), near = [];
+  const ay = svg.append('g').selectAll('g').data(y.ticks(5)).join('g').attr('transform', (t) => `translate(0,${y(t)})`);
+  ay.append('line').attr('x1', L).attr('x2', W - R).style('stroke', 'var(--grid)');
+  ay.append('text').attr('x', L - 8).attr('dy', '.32em').attr('text-anchor', 'end').text(String);
+  svg.append('text').attr('y', 12).text(state.pair === 'fc' ? 'FrontierCode 2.0（%）' : '綜合指數（分）');
+  svg.append('g').selectAll('text').data(W < 480 ? [0.2, 1, 5, 20] : [0.2, 0.5, 1, 2, 5, 10, 20, 50]).join('text').attr('x', x).attr('y', H - 12).attr('text-anchor', 'middle').text((t) => '$' + t);
+  const bx = x(state.budget), right = bx > W * .6;
+  svg.append('rect').attr('x', bx).attr('width', Math.max(0, W - R - bx)).attr('y', T).attr('height', H - B - T).style('fill', 'var(--grid)').style('opacity', .45);
+  svg.append('line').attr('x1', bx).attr('x2', bx).attr('y1', T).attr('y2', H - B).style('stroke', 'var(--ref)').style('stroke-width', 1.5);
+  svg.append('text').attr('x', bx + (right ? -6 : 6)).attr('y', H - B - 6).attr('text-anchor', right ? 'end' : 'start').text('預算 $' + state.budget);
+  for (const m of ms) {
+    const pts = ALL_EFFORTS.map((e) => rows.find((r) => r.model_id === m && r.effort === e)).filter(Boolean).map((r) => ({r, x: x(+r[cost]), y: y(+r[score])}));
+    const pick = best.find((b) => b.id === m)?.effort, one = svg.append('g').attr('class', 'ef-one');
+    one.append('path').attr('d', d3.line((d) => d.x, (d) => d.y)(pts)).attr('fill', 'none').style('stroke', color(m)).style('stroke-width', 2).style('opacity', .55);
+    const c = one.append('g').selectAll('g').data(pts).join('g').attr('transform', (d) => `translate(${d.x},${d.y})`);
+    c.filter((d) => d.r.effort === pick).append('circle').attr('r', 11).attr('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 2);
+    c.append('circle').attr('class', 'ef-mark').attr('r', 6).style('fill', color(m)).style('fill-opacity', (d) => +d.r[cost] <= state.budget ? 1 : .35).style('stroke', 'var(--panel)').style('stroke-width', 2);
+    near.push(...pts.map((d) => ({...d, one: one.node()})));
+  }
+  // 點很密，所以由最近的點回應指標，而不是各自的感應區
+  const calm = () => { svg.selectAll('.ef-one').style('opacity', null); tip.hide(); };
+  svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent').on('pointermove pointerdown', (ev) => {
+    const [px, py] = d3.pointer(ev, svg.node()), d = d3.least(near, (q) => Math.hypot(q.x - px, q.y - py));
+    if (!d || Math.hypot(d.x - px, d.y - py) > 28) { calm(); return; }
+    svg.selectAll('.ef-one').style('opacity', function () { return this === d.one ? 1 : .18; });
+    tip.show(ev, d.r, score);
+  }).on('pointerleave', calm);
+}
+
+function drawPicks(el, best) {
+  const fc = state.pair === 'fc', top = Math.max(...best.map((b) => b.score));
+  el.replaceChildren(...best.map((b) => {
+    const price = (v) => node('b', '', '$' + v.toFixed(2));
+    const line = b.effort ? node('span', '', node('b', '', b.score.toFixed(1)), fc ? '%，每次執行 ' : ' 分，每題 ', price(b.cost)) : node('span', '', '最便宜的等級也要 ', price(b.least));
+    const box = node('div', 'ef-pick' + (b.effort && b.score === top ? ' ef-pick-top' : ''), node('span', 'ef-pick-m', nameOf(b.id)), node('span', 'ef-pick-e', b.effort ?? '超出預算'), line);
+    box.style.borderColor = color(b.id);
+    return box;
+  }));
+}
+
+function drawRows(el) {
+  const {sort} = state;
+  let rows = RUNS.filter((r) => state.models.includes(r.model_id));
+  if (sort) rows = [...rows].sort((a, b) => { const p = num(a[sort.f]), q = num(b[sort.f]); return p == null ? 1 : q == null ? -1 : (p - q) * sort.dir; });
+  el.replaceChildren(...rows.map((r) => node('tr', '', ...COLS.map((f) => node('td', f === 'model' || f === 'effort' ? 'ef-l' : '', r[f] === '' ? '—' : r[f])))));
+}
+
+function render() {
+  const same = (list) => MODELS.filter((m) => list.includes(m)).join() === chosen().join();
+  $$('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(state[b.dataset.set] === b.dataset.value)));
+  $$('[data-model]').forEach((b) => b.setAttribute('aria-pressed', String(state.models.includes(b.dataset.model))));
+  $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(same(b.dataset.preset.split(',')))));
+  $$('[data-sort]').forEach((b) => { const th = b.closest('th'); if (state.sort?.f === b.dataset.sort) th.setAttribute('aria-sort', state.sort.dir < 0 ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort'); });
+  $('#gemini-note').hidden = state.group !== 'effort' || !(state.models.includes('neon') || state.models.includes('helium'));
+  $('#metric-note').textContent = METRICS.find((m) => m.id === state.metric).description;
+  $('#money').textContent = '$' + state.budget;
+  const range = $('#budget-range');
+  if (document.activeElement !== range) range.value = toSlider(state.budget);
+  range.setAttribute('aria-valuetext', '$' + state.budget);
+  const best = picks();
+  drawBars($('#bars')); drawPicks($('#picks'), best); drawScatter($('#scatter'), best); drawRows($('#rows'));
+}
+
+$$('[data-model] .ef-dot').forEach((i) => { i.style.background = color(i.parentNode.dataset.model); });
+$('#origin-rows').replaceChildren(...SOURCES.map((s) => {
+  const a = node('a', '', s.name); a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+  return node('tr', '', node('td', 'ef-l ef-wrap', s.covers), node('td', 'ef-l', a), node('td', 'ef-l', s.kind), node('td', 'ef-l', s.read_on));
+}));
+$$('[data-set]').forEach((b) => b.addEventListener('click', () => set({[b.dataset.set]: b.dataset.value})));
+$$('[data-preset]').forEach((b) => b.addEventListener('click', () => set({models: b.dataset.preset.split(',')})));
+$$('[data-model]').forEach((b) => b.addEventListener('click', () => {
+  const m = b.dataset.model, next = MODELS.filter((k) => (k === m ? !state.models.includes(m) : state.models.includes(k)));
+  if (next.length) set({models: next});
+}));
+$$('[data-sort]').forEach((b) => b.addEventListener('click', () => {
+  const f = b.dataset.sort, s = state.sort;
+  set({sort: s?.f === f ? (s.dir < 0 ? {f, dir: 1} : null) : {f, dir: -1}});
+}));
+$('#budget-range').addEventListener('input', (e) => set({budget: toBudget(+e.target.value)}));
+let width = 0;
+const sized = new ResizeObserver(() => { const w = $('#bars').clientWidth; if (w !== width) { width = w; render(); } });
+const start = (saved) => { state = {...state, ...saved}; sized.observe($('#bars')); };
+window.claude?.hot?.snapshot(() => state);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start({});
+}
+</script>
+</body>
+</html>
