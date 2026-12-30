@@ -1,4 +1,5 @@
 id,date,kind,text,url,data_at
+u4,2026-12-30,測試,【測試資料】確認排程能推送到 GitHub，確認後立即移除。,,
 u3,2026-12-30,新增模型,加入 Grok 4.7。圖表、建議與表格改依 Anthropic、OpenAI、Google、X 的順序排列，同一家的模型排在一起。,,2026-12-30 22:20
 u2,2026-12-30,新增模型,加入 Sonnet 5.6、GPT-6.2 Sol、Gemini 4 Neon、Gemini Helium，並把 Artificial Analysis 的數字全部改為直接取自官網。,,2026-12-30 00:12
 u1,2026-12-29,建立頁面,收錄 Opus 5.6、Fable 5.2、GPT-6.3 Astra，以及 FrontierCode 2.0、FrontierCode-AA 2.0、Terminal-Bench 4.1。,,2026-12-29 23:54
