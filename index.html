@@ -14,6 +14,8 @@ body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
 .ef{display:grid;gap:24px;max-width:1180px;margin-inline:auto;font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink)}
 .ef *{box-sizing:border-box;min-width:0}
 .ef-h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(28px,4.4vw,42px);line-height:1.15}
+.ef-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px}
+.ef-upd{margin:0;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ef-lead{margin:10px 0 0;max-width:46em;font-size:18px;line-height:1.6;text-wrap:balance}
 .ef-lead b,.ef-pick b,.ef-notes b{font-weight:600;font-variant-numeric:tabular-nums}
 .ef-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
@@ -89,7 +91,10 @@ body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
 <body>
 <div class="ef">
   <header>
-    <h1 class="ef-h1" id="title">AI 模型 Effort 比較</h1>
+    <div class="ef-top">
+      <h1 class="ef-h1" id="title">AI 模型 Effort 比較</h1>
+      <p class="ef-upd" id="updated" title="台北時間。只有 Benchmark 數據異動時才會更新。">最後更新 <time data-draw="updated" data-source="updates" data-field="data_at">—</time></p>
+    </div>
     <p class="ef-lead" id="finding">綜合指數最高的是 <b data-draw="head-top" data-source="headline" data-field="top">—</b>，<b data-draw="head-top_score" data-source="headline" data-field="top_score">—</b> 分，每題 <b data-draw="head-top_cost" data-source="headline" data-field="top_cost">—</b>。每題 $1 以內分數最高的是 <b data-draw="head-value" data-source="headline" data-field="value">—</b>，<b data-draw="head-value_score" data-source="headline" data-field="value_score">—</b> 分，每題 <b data-draw="head-value_cost" data-source="headline" data-field="value_cost">—</b>。</p>
     <div class="ef-row" id="models" role="group" aria-label="要比較的模型" style="margin-top:20px">
       <span class="ef-mute">比較模型</span><span class="ef-in" data-draw="models" data-source="models"></span>
@@ -351,6 +356,12 @@ dash.draw('notes', (el) => el.replaceChildren(...list('notes').filter((n) => (n.
   if (li) { t.textContent = n.title; li.prepend(t); }
   return li;
 }).filter(Boolean)));
+// 最後更新：只看 Benchmark 數據有異動的紀錄（data_at 有值的列），取最新一筆
+dash.draw('updated', (el) => {
+  const last = list('updates').filter((u) => u.data_at).sort((a, b) => (a.data_at < b.data_at ? 1 : -1))[0];
+  el.textContent = last ? last.data_at : '—';
+  if (last) { el.dateTime = last.data_at.replace(' ', 'T') + '+08:00'; el.setAttribute('data-where', 'id=' + last.id); }
+});
 dash.draw('updates', (el) => el.replaceChildren(...list('updates').map((u) => {
   const li = document.createElement('li'), t = document.createElement('time'), d = document.createElement('span');
   t.dateTime = u.date; t.textContent = u.date; d.textContent = u.kind + '：' + u.text;
