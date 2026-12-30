@@ -1,0 +1,7 @@
+key,value,note,fmt
+vals_astra,71.7,Vals 測得的 Terminal-Bench 4.1（%）,pct
+vals_opus,67.2,Vals 測得的 Terminal-Bench 4.1（%）,pct
+old_fable,65,Intelligence Index v5.0.2，max,
+old_astra,64,Intelligence Index v5.0.2，max,
+fc_tasks,132,FrontierCode 2.0 題數,
+old_neon_cost,7.52,Neon xhigh 每題成本，2026-12 下旬的轉載值（美元）,usd

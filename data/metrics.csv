@@ -1,0 +1,9 @@
+id,label,line,unit,better,fmt,button,table,cost,cost_word,description
+aa_index,綜合指數,Intelligence Index,分,越高越好,index,yes,綜合指數,aa_cost,每題,Artificial Analysis Intelligence Index v5.1.1，由 9 項評測合成的綜合能力分數。
+fc,FrontierCode 2.0,FrontierCode,%,越高越好,pct,yes,FrontierCode 2.0 %,fc_cost,每次執行,Cognition 執行的程式任務評測，共 132 題。Claude 系列跑在 Claude Code，GPT 系列跑在 Codex，Gemini 系列跑在 Antigravity CLI。
+fcaa,FrontierCode-AA 2.0,FrontierCode-AA,%,越高越好,pct,yes,FrontierCode-AA %,,,同一份 FrontierCode 題目改由 Artificial Analysis 執行，所有模型用同一套執行框架（Harness）。
+tb41,Terminal-Bench 4.1,Terminal-Bench,%,越高越好,pct,yes,Terminal-Bench 4.1 %,,,Artificial Analysis 執行的終端機操作評測，所有模型用同一套執行框架。
+aa_cost,每題成本,,美元／題,越低越好,usd,yes,指數每題 $,,,跑 Intelligence Index 時每題的平均花費。
+fc_cost,FrontierCode 2.0 每次執行花費,,美元／次,越低越好,usd,no,FrontierCode 每次 $,,,Cognition 公布的每次執行平均花費，依 API 牌價計算。
+aa_tokens_k,輸出 Token,,千 Token／題,越低越省,ktok,yes,千 Token,,,跑 Intelligence Index 時每題的平均輸出量。同名的 Effort 在不同廠商之間運算量差很多。
+aa_minutes,每題時間,,分鐘／題,越低越快,min,yes,分鐘,,,跑 Intelligence Index 時每題的平均耗時。

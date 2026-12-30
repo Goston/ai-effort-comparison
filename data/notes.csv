@@ -1,0 +1,9 @@
+id,title,text,models
+n1,同名的 Effort 不代表相同運算量,同樣開 max，每題輸出 Token 從 GPT-6.2 Sol 的 {sol-max.aa_tokens_k} 到 Fable 5.2 的 {fable-max.aa_tokens_k} 都有。跨廠商時看成本比看等級名稱公平。,sol fable
+n2,執行框架（Harness）會改變差距,FrontierCode 2.0 的 medium，Fable 5.2 是 {fable-medium.fc}、Astra 是 {astra-medium.fc}。換成同一套框架後變成 {fable-medium.fcaa} 與 {astra-medium.fcaa}，名次對調。,fable astra
+n3,不同評測單位的排名可能相反,Vals 用另一套框架跑 Terminal-Bench 4.1，結果是 Astra {facts.vals_astra}、Opus 5.6 {facts.vals_opus}。,astra opus
+n4,小差距不宜過度解讀,FrontierCode 2.0 只有 {facts.fc_tasks} 題，1 到 2 分的差距可能只是波動。這是整理者的判斷，不是評測單位的說法。,
+n5,不要混用指數版本,網路上常見的 Fable 5.2 {facts.old_fable} 分、Astra {facts.old_astra} 分是舊版 v5.0.2，不能和這裡的 v5.1.1 比較。,fable astra
+n6,評測單位會重跑並更新數字,例如 Neon xhigh 的每題成本，12 月下旬的轉載還是 {facts.old_neon_cost}，現在是 {neon-xhigh.aa_cost}。引用時請附上讀取日期。,neon
+n7,persistent 模式未收錄,GPT-6.3 Astra 的 persistent 是獨立模式，不屬於 Effort 等級，因此沒有列入。,astra
+n8,整理者也是受測模型,本頁由 Claude 整理，比較對象也包含多款 Claude，因此跨模型比較只採第三方評測，不用廠商自己公布的分數。,
