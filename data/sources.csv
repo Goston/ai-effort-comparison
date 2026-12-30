@@ -6,6 +6,7 @@ s4,GPT-6.3 Astra：綜合指數、成本、Token、時間、FrontierCode-AA、Te
 s5,GPT-6.2 Sol：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench,Artificial Analysis,評測單位官方頁,2026-12-30,https://artificialanalysis.ai/models/gpt-6-2-sol
 s6,Gemini 4 Neon：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench,Artificial Analysis,評測單位官方頁,2026-12-30,https://artificialanalysis.ai/models/gemini-4-neon
 s7,Gemini Helium：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench,Artificial Analysis,評測單位官方頁,2026-12-30,https://artificialanalysis.ai/models/gemini-helium
+s19,Grok 4.7：綜合指數、成本、Token、時間、FrontierCode-AA、Terminal-Bench,Artificial Analysis,評測單位官方頁,2026-12-30,https://artificialanalysis.ai/models/grok-4-7
 s8,FrontierCode 2.0 各模型最佳等級（用來核對）,Cognition,評測單位官方頁,2026-12-29,https://cognition.com/frontiercode
 s9,Opus 5.6：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,2026-12-29,https://benchlm.ai/models/claude-opus-5-6
 s10,Fable 5.2：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,2026-12-29,https://benchlm.ai/models/claude-fable-5-2
@@ -14,6 +15,7 @@ s12,GPT-6.3 Astra：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,202
 s13,GPT-6.2 Sol：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,2026-12-30,https://benchlm.ai/models/gpt-6-2-sol
 s14,Gemini 4 Neon：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,2026-12-30,https://benchlm.ai/models/gemini-4-neon
 s15,Gemini Helium：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,2026-12-30,https://benchlm.ai/models/gemini-helium
+s20,Grok 4.7：FrontierCode 2.0 分數與花費,BenchLM,第三方轉載,2026-12-30,https://benchlm.ai/models/grok-4-7
 s16,舊版指數 v5.0.2,Folkbench,第三方轉載,2026-12-29,https://folkbench.com/en/blog/gpt-6-3-astra-reasoning-effort-benchmarks
 s17,Neon xhigh 先前的每題成本,LLM Leaderboard,第三方轉載,2026-12-30,https://llmleaderboard.com/guides/claude-5-6-vs-gpt-6-3-astra
 s18,Vals 的 Terminal-Bench 4.1 結果,OneInfer,第三方轉載,2026-12-29,https://oneinfer.ai/blogs/claude-opus-5-6-vs-gpt-6-3-astra-gemini-4

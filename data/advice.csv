@@ -1,8 +1,9 @@
 model_id,title,text
 opus,Opus 5.6：從 medium 起步,FrontierCode 2.0 在 medium 是 {opus-medium.fc}，在 max 也是 {opus-max.fc}，每次執行的花費卻從 {opus-medium.fc_cost} 變成 {opus-max.fc_cost}。
 fable,Fable 5.2：寫程式停在 xhigh,FrontierCode 2.0 在 xhigh 達到 {fable-xhigh.fc}，升到 max 反而是 {fable-max.fc}，花費則從 {fable-xhigh.fc_cost} 升到 {fable-max.fc_cost}。
-astra,GPT-6.3 Astra：至少開 medium,從 low 升到 medium，綜合指數由 {astra-low.aa_index} 到 {astra-medium.aa_index}，每題成本只從 {astra-low.aa_cost} 到 {astra-medium.aa_cost}。
 sonnet,Sonnet 5.6：寫程式停在 xhigh,FrontierCode 2.0 在 xhigh 是 {sonnet-xhigh.fc}，在 max 是 {sonnet-max.fc}，每次執行的花費則從 {sonnet-xhigh.fc_cost} 變成 {sonnet-max.fc_cost}。
+astra,GPT-6.3 Astra：至少開 medium,從 low 升到 medium，綜合指數由 {astra-low.aa_index} 到 {astra-medium.aa_index}，每題成本只從 {astra-low.aa_cost} 到 {astra-medium.aa_cost}。
 sol,GPT-6.2 Sol：可以直接開 max,開 max 每題也只要 {sol-max.aa_cost}，綜合指數 {sol-max.aa_index}，與 Fable 5.2 medium 的 {fable-medium.aa_index} 相近，後者每題 {fable-medium.aa_cost}。
 neon,Gemini 4 Neon：寫程式停在 high,FrontierCode 2.0 在 high 是 {neon-high.fc}，升到 xhigh 降為 {neon-xhigh.fc}。綜合指數的每題成本也從 {neon-high.aa_cost} 升到 {neon-xhigh.aa_cost}。
 helium,Gemini Helium：至少開 high,從 medium 升到 high，綜合指數由 {helium-medium.aa_index} 到 {helium-high.aa_index}，每題成本從 {helium-medium.aa_cost} 到 {helium-high.aa_cost}。
+grok,Grok 4.7：寫程式從 medium 起步,FrontierCode 2.0 在 medium 是 {grok-medium.fc}，在 high 是 {grok-high.fc}，每次執行的花費從 {grok-medium.fc_cost} 升到 {grok-high.fc_cost}。要更高分得開到 xhigh，{grok-xhigh.fc}，每次 {grok-xhigh.fc_cost}。

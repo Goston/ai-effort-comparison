@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 模型 Effort 比較</title>
-<meta name="description" content="Claude、GPT、Gemini 各模型在不同 Effort 等級的分數、成本、Token 與時間比較">
+<meta name="description" content="Claude、GPT、Gemini、Grok 各模型在不同 Effort 等級的分數、成本、Token 與時間比較">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#111110);--panel:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5f5f5c,#a6a6a2);--line:light-dark(#dcdcd8,#3a3a38);--grid:light-dark(#e8e8e5,#30302e);--axis:light-dark(#b5b5b0,#5c5c58);--ref:light-dark(#777773,#9a9a95);--shadow:0 6px 20px light-dark(#0002,#0009);
 --s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#008a17,#0aac23);--s6:light-dark(#6a4ce2,#9887ef);--s7:light-dark(#9c2b2b,#b5483f);
@@ -115,7 +115,7 @@ body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
     <div class="ef-row" id="metrics" role="group" aria-label="指標" style="margin-top:14px"><span class="ef-in" data-draw="metrics" data-source="metrics"></span></div>
     <p class="ef-desc" id="metric-note" data-draw="note" data-source="metrics" data-field="description">—</p>
     <div class="ef-chart" id="bars" data-draw="bars" data-source="runs metrics models"></div>
-    <p class="ef-desc" id="gaps" data-draw="gaps" data-source="runs"></p>
+    <p class="ef-desc" id="gaps" data-draw="gaps" data-source="runs models"></p>
   </section>
 
   <section class="ef-card" id="budget">
@@ -215,12 +215,16 @@ const dash = (() => {
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const ALL_EFFORTS = ['minimal', ...EFFORTS];
-const SPARE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#9c2b2b'];
+const SPARE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', 'light-dark(#9c2b2b,#b5483f)'];
 // 模型、指標、建議與更新紀錄都來自資料檔；新增模型或 Benchmark 時不必改程式
-const list = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : []; };
+// 廠商固定依這個順序，同一家的模型一定排在一起；沒列到的廠商接在後面
+const VENDORS = ['Claude', 'GPT', 'Gemini', 'Grok'];
+const byVendor = (rows) => { const v = [...new Set([...VENDORS, ...rows.map((m) => m.vendor)])]; return [...rows].sort((a, b) => v.indexOf(a.vendor) - v.indexOf(b.vendor)); };
+const list = (id) => { const d = dash.data(id); return d.status !== 'ok' ? [] : id === 'models' ? byVendor(d.data) : d.data; };
 const model = (id) => list('models').find((m) => m.id === id);
 const metric = (id) => list('metrics').find((m) => m.id === id);
 const order = () => list('models').map((m) => m.id);
+const inOrder = (rows) => { const ids = order(); return [...rows].sort((a, b) => ids.indexOf(a.model_id) - ids.indexOf(b.model_id)); };
 // 資料檔若出現新的等級名稱，接在既有等級後面
 const ladder = () => [...EFFORTS, ...new Set(list('runs').map((x) => x.effort).filter((e) => !ALL_EFFORTS.includes(e)))];
 const num = (v) => (v == null || v === '' ? null : +v);
@@ -262,7 +266,7 @@ dash.calc('headline', {
 dash.calc('picks', {
   inputs: ['runs', 'models', 'metrics'],
   title: '預算內最佳等級',
-  description: '在每題預算上限內，各模型分數最高的 Effort，依分數由高到低排列；同分時取較便宜者。',
+  description: '在每題預算上限內，各模型分數最高的 Effort，依廠商順序排列；同分時取較便宜者。',
   fn: (runs, models, metrics) => {
     const p = dash.params();
     const pair = metrics.find((m) => m.id === p.pair && m.cost) ?? metrics.find((m) => m.cost), score = pair.id, cost = pair.cost;
@@ -275,7 +279,7 @@ dash.calc('picks', {
       return {model_id: m, model: all[0]?.model, effort: r?.effort ?? null, score: r ? +r[score] : null, cost: r ? +r[cost] : null, least};
     });
     const top = Math.max(...best.map((b) => b.score ?? -1));
-    return best.map((b) => ({...b, top: b.score === top ? 'yes' : 'no'})).sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.cost - b.cost);
+    return best.map((b) => ({...b, top: b.score === top ? 'yes' : 'no'}));
   },
 });
 
@@ -322,7 +326,8 @@ dash.draw('gaps', (el) => {
   const p = P(), runs = list('runs'), has = (id, e) => runs.some((r) => r.model_id === id && r.effort === e);
   const names = (ids) => ids.map((id) => model(id).name).join('、');
   const less = p.models.filter((id) => runs.some((r) => r.model_id === id) && !has(id, 'max')), more = p.models.filter((id) => has(id, 'minimal'));
-  el.textContent = p.group !== 'effort' ? '' : (less.length ? names(less) + ' 沒有 max 等級。' : '') + (more.length ? names(more) + ' 另有 minimal，請切到「同模型比等級」查看。' : '');
+  const none = p.models.map((id) => [id, runs.filter((r) => r.model_id === id && num(r[p.metric]) == null && (p.group !== 'effort' || r.effort !== 'minimal')).map((r) => r.effort)]).filter(([, e]) => e.length);
+  el.textContent = (p.group !== 'effort' ? '' : (less.length ? names(less) + ' 沒有 max 等級。' : '') + (more.length ? names(more) + ' 另有 minimal，請切到「同模型比等級」查看。' : '')) + none.map(([id, e]) => names([id]) + ' 的 ' + e.join('、') + ' 沒有這項數據。').join('');
 });
 // 文字中的 {模型-等級.欄位} 與 {facts.代號} 換成資料檔裡的數值；引用的資料已移除時傳回 null，整則不顯示
 function fill(tag, cls, text) {
@@ -344,7 +349,7 @@ function fill(tag, cls, text) {
 }
 dash.draw('advice', (el) => {
   const on = P().models;
-  el.replaceChildren(...list('advice').filter((a) => on.includes(a.model_id)).map((a) => {
+  el.replaceChildren(...inOrder(list('advice').filter((a) => on.includes(a.model_id))).map((a) => {
     const box = document.createElement('div'), h = document.createElement('h3'), p = fill('p', 'ef-p', a.text);
     h.className = 'ef-h3'; h.textContent = a.title;
     box.append(h, p ?? '');
@@ -494,7 +499,7 @@ dash.draw('picks', (el) => {
     if (field) { n.dataset.source = 'picks'; n.dataset.field = field; n.dataset.where = 'model_id=' + id; }
     return n;
   };
-  el.replaceChildren(...d.data.map((r) => {
+  el.replaceChildren(...inOrder(d.data).map((r) => {
     const box = mk('div', 'ef-pick' + (r.top === 'yes' ? ' ef-pick-top' : ''), ''), p = mk('span', '', '');
     box.style.borderColor = color(r.model_id);
     if (r.effort) p.append(mk('b', '', long(at, r.score), 'score', r.model_id), '，' + at.cost_word + ' ', mk('b', '', '$' + r.cost.toFixed(2), 'cost', r.model_id));
@@ -566,7 +571,7 @@ dash.draw('head', (el) => {
 dash.draw('rows', (el) => {
   const d = dash.data('runs');
   if (d.status !== 'ok') { el.replaceChildren(); return; }
-  let rows = d.data.filter((r) => P().models.includes(r.model_id));
+  let rows = inOrder(d.data.filter((r) => P().models.includes(r.model_id)));
   if (sort) rows = [...rows].sort((a, b) => { const p = num(a[sort.f]), q = num(b[sort.f]); return p == null ? 1 : q == null ? -1 : (p - q) * sort.dir; });
   el.replaceChildren(...rows.map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.key;
