@@ -215,7 +215,9 @@ const dash = (() => {
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const ALL_EFFORTS = ['minimal', ...EFFORTS];
-const SPARE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', 'light-dark(#9c2b2b,#b5483f)'];
+const SPARE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', 'light-dark(#9c2b2b,#b5483f)',
+  'light-dark(#3f4a54,#b9c6cf)', 'light-dark(#8f1a8c,#c944c4)', 'light-dark(#7f9a1a,#b4cc3f)', 'light-dark(#8a5a1f,#8c6a3c)',
+  'light-dark(#5fb8dc,#5cb8e6)', 'light-dark(#1f2f7a,#4f5fd8)', 'light-dark(#b9a3e3,#f0b8e8)', 'light-dark(#0b6466,#2f8587)'];
 // 模型、指標、建議與更新紀錄都來自資料檔；新增模型或 Benchmark 時不必改程式
 // 廠商固定依這個順序，同一家的模型一定排在一起；沒列到的廠商接在後面
 const VENDORS = ['Claude', 'GPT', 'Gemini', 'Grok'];
@@ -228,16 +230,17 @@ const inOrder = (rows) => { const ids = order(); return [...rows].sort((a, b) =>
 // 資料檔若出現新的等級名稱，接在既有等級後面
 const ladder = () => [...EFFORTS, ...new Set(list('runs').map((x) => x.effort).filter((e) => !ALL_EFFORTS.includes(e)))];
 const num = (v) => (v == null || v === '' ? null : +v);
-const paint = (i) => dash.colors[i] ?? SPARE[i];
-// 每個模型用資料檔指定的顏色；同時顯示的模型撞色時，舊版改用還沒用到的顏色
+// 0 到 7 用主題色，8 到 15 用 SPARE；再多就依色相自動產生，不循環重複
+const paint = (i) => (i < 8 ? dash.colors[i] : null) ?? SPARE[i] ?? `hsl(${Math.round(i * 137.5) % 360} 60% ${i % 2 ? 38 : 60}%)`;
+// 每個模型都有自己的顏色，不論是否正在顯示：先用資料檔指定的編號，重複時改用沒有任何模型指定的編號
 const color = (id) => {
-  const all = list('models'), on = P().models, want = (m) => +(m.color ?? 0) % 8, taken = new Map();
-  for (const m of [...all.filter((x) => x.shown === 'yes'), ...all.filter((x) => x.shown !== 'yes')].filter((x) => on.includes(x.id))) {
-    const used = [...taken.values()], free = [0, 1, 2, 3, 4, 5, 6, 7].find((i) => !used.includes(i));
-    taken.set(m.id, used.includes(want(m)) ? free ?? want(m) : want(m));
+  const all = list('models'), want = (m) => Math.max(0, Math.trunc(+m.color) || 0), wanted = new Set(all.map(want)), taken = new Map(), used = new Set();
+  for (const m of [...all.filter((x) => x.shown === 'yes'), ...all.filter((x) => x.shown !== 'yes')]) {
+    let i = want(m);
+    if (used.has(i)) for (i = 0; used.has(i) || wanted.has(i); i++);
+    used.add(i); taken.set(m.id, i);
   }
-  const m = model(id);
-  return paint(taken.get(id) ?? (m ? want(m) : 0));
+  return paint(taken.get(id) ?? 0);
 };
 const P = () => {
   const p = {metric: 'aa_index', group: 'effort', pair: 'aa_index', budget: 5, ...dash.params()}, all = list('models');
