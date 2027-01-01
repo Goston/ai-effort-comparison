@@ -1,4 +1,5 @@
 id,date,kind,text,url,data_at
+u5,2027-01-01,新增模型,加入 Grok 5 Beta 的四個 Effort 等級（low、medium、high、max）。X 在 2026-12-31 發表，目前是 Beta，須申請才能使用。FrontierCode 2.0 的分數與花費待補。綜合指數，以及 max 以外的 FrontierCode-AA、Terminal-Bench 只顯示整數，因此照錄整數。Grok 4.7 改為預設不顯示。,https://spacexsi.com/news/grok-5,2027-01-01 08:47
 u4,2026-12-31,新增模型,加入 Haiku 5.5 的五個 Effort 等級，各項數據都已收錄。Artificial Analysis 對它的綜合指數，以及 max 以外的 FrontierCode-AA、Terminal-Bench 只顯示整數，因此照錄整數。,https://www.anthropic.com/claude-haiku-5-5,2026-12-31 14:16
 u3,2026-12-30,新增模型,加入 Grok 4.7。圖表、建議與表格改依 Anthropic、OpenAI、Google、X 的順序排列，同一家的模型排在一起。,,2026-12-30 22:20
 u2,2026-12-30,新增模型,加入 Sonnet 5.6、GPT-6.2 Sol、Gemini 4 Neon、Gemini Helium，並把 Artificial Analysis 的數字全部改為直接取自官網。,,2026-12-30 00:12

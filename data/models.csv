@@ -7,4 +7,5 @@ astra,GPT-6.3 Astra,GPT,GPT Astra,3,yes,https://artificialanalysis.ai/models/gpt
 sol,GPT-6.2 Sol,GPT,GPT Sol,4,yes,https://artificialanalysis.ai/models/gpt-6-2-sol
 neon,Gemini 4 Neon,Gemini,Gemini Neon,5,yes,https://artificialanalysis.ai/models/gemini-4-neon
 helium,Gemini Helium,Gemini,Gemini Helium,6,yes,https://artificialanalysis.ai/models/gemini-helium
-grok,Grok 4.7,Grok,Grok,7,yes,https://artificialanalysis.ai/models/grok-4-7
+grok5,Grok 5 Beta,Grok,Grok,7,yes,https://artificialanalysis.ai/models/grok-5
+grok,Grok 4.7,Grok,Grok,9,no,https://artificialanalysis.ai/models/grok-4-7
